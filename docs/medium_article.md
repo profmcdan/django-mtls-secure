@@ -45,7 +45,7 @@ In this architecture, when a user registers on the **User API**, the profile is 
 > **Visualizing the Sequence Flow:**
 > Since Medium does not render native Mermaid charts, you can copy the raw sequence code below and paste it into [Mermaid Live Editor](https://mermaid.live) to render and download a high-resolution sequence image for your article.
 
-```text
+```
 sequenceDiagram
     autonumber
     actor Client
@@ -95,7 +95,7 @@ Running TLS handshakes directly inside Gunicorn or uWSGI is highly inefficient. 
 
 Here is the Nginx configuration (`nginx.conf`) enforcing client certificate verification for the **Wallet API**:
 
-```nginx
+```
 user nginx;
 worker_processes auto;
 error_log /var/log/nginx/error.log warn;
@@ -187,7 +187,7 @@ In development, we use self-signed certificates and a local Certificate Authorit
 
 Below is the complete shell script (`generate_certs.sh`) that correctly configures OpenSSL extension blocks to issue Python-compliant certificates:
 
-```bash
+```
 #!/usr/bin/env bash
 set -e
 
@@ -282,7 +282,7 @@ Production should enforce an offline, air-gapped **Root CA** which delegates iss
 
 #### 2. Dynamic Certificate Issuance with HashiCorp Vault
 Instead of static keys, containers should request short-lived certificates dynamically at startup. Using the Vault CLI or API, a container can retrieve a TLS cert:
-```bash
+```
 # Request a certificate valid for 24 hours for the User API client
 vault write pki_int/issue/secure-microservices \
     common_name="user-api-client" \
@@ -294,7 +294,7 @@ vault write pki_int/issue/secure-microservices \
 In container orchestration systems like Kubernetes, certificate provisioning is automated via **cert-manager**. 
 1. An **Issuer** or **ClusterIssuer** resource is created, pointing to the Vault or cloud CA endpoint.
 2. A **Certificate** resource is defined for each sidecar pod:
-   ```yaml
+   ```
    apiVersion: cert-manager.io/v1
    kind: Certificate
    metadata:
@@ -328,14 +328,14 @@ Mutual TLS protects the transport layer but fails to cover scenarios where TLS i
 
 ### The Cryptographic Message Layout
 The message payload signed is structured as follows:
-```text
+```
 timestamp\nHTTP_METHOD\nREQUEST_PATH\nRAW_REQUEST_BODY_BYTES
 ```
 
 ### The Outbound HMAC Signer & mTLS Client
 Here is the robust wrapper utility `utils.py` that signs the HTTP request, adds timestamps, and attaches client certificates for the outbound mTLS handshake:
 
-```python
+```
 import hmac
 import hashlib
 import time
@@ -417,7 +417,7 @@ If you configure IP whitelisting in Django by reading `HTTP_X_FORWARDED_FOR`, yo
 ### The Secure Approach
 We rely on Nginx to overwrite the `X-Real-IP` header with the TCP connection's socket IP (`$remote_addr`). Django then reads `HTTP_X_REAL_IP` and performs CIDR subnet evaluation using Python's native `ipaddress` library:
 
-```python
+```
 import ipaddress
 import logging
 from django.conf import settings
@@ -467,7 +467,7 @@ Combining these security layers, we write a custom Django REST Framework `BasePe
 
 We enforce a constant-time comparison helper `hmac.compare_digest()` to protect the signature check against **timing side-channel attacks**.
 
-```python
+```
 import hmac
 import hashlib
 import time
@@ -594,7 +594,7 @@ For instance, when a user registers on the **User API**, we write their record t
 ### The Celery Task Configuration
 Below is the User API Celery task (`tasks.py`) responsible for invoking the remote Wallet API:
 
-```python
+```
 import logging
 from celery import shared_task
 from django.conf import settings
@@ -658,7 +658,7 @@ We wrap our balance logic inside Django’s `db_transaction.atomic()` block and 
 
 Below is the complete, secure implementation of the `TransactionView` inside the **Wallet API**:
 
-```python
+```
 import logging
 from django.db import transaction as db_transaction
 from rest_framework.views import APIView
@@ -746,7 +746,7 @@ To verify that the entire system functions correctly (including Nginx client ver
 
 The script below performs a registration call (triggering the wallet creation flow), sleeps to allow the Celery task to execute, queries the Wallet API securely via mTLS and HMAC, initiates a CREDIT transaction, and verifies the webhook update:
 
-```python
+```
 #!/usr/bin/env python3
 import os
 import time
