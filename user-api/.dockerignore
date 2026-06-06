@@ -1,0 +1,31 @@
+# Ignore version control
+.git
+.gitignore
+
+# Ignore Python cache & temporary files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore local virtual environments
+.venv/
+venv/
+env/
+
+# Ignore environment variables and databases
+.env
+.env.*
+db.sqlite3
+db.sqlite3-journal
+
+# Ignore Docker & Nginx specific configurations
+Dockerfile
+docker-compose.yml
+nginx.conf
+
+# Ignore IDE settings
+.idea/
+.vscode/
+*.swp
+*.swo

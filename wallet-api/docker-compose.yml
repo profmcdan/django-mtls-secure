@@ -1,0 +1,75 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: wallet-api-db
+    environment:
+      POSTGRES_DB: wallet_db
+      POSTGRES_USER: wallet_admin
+      POSTGRES_PASSWORD: wallet_secure_pass
+    volumes:
+      - wallet_db_data:/var/lib/postgresql/data
+    networks:
+      - secure_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: wallet-api-redis
+    networks:
+      - secure_network
+
+  wallet-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wallet-api-app
+    command: gunicorn wallet_api_proj.wsgi:application --bind 0.0.0.0:8000 --workers 3
+    ports:
+      - "8002:8000" # Expose directly for testing direct connection bypass
+    volumes:
+      - .:/app
+      - ../certs:/app/certs:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - db
+      - redis
+    networks:
+      - secure_network
+
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wallet-api-celery
+    command: celery -A wallet_api_proj worker -l info
+    volumes:
+      - .:/app
+      - ../certs:/app/certs:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - db
+      - redis
+    networks:
+      - secure_network
+
+  wallet-api-nginx:
+    image: nginx:alpine
+    container_name: wallet-api-nginx
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../certs:/etc/nginx/certs:ro
+    depends_on:
+      - wallet-api
+    networks:
+      - secure_network
+
+volumes:
+  wallet_db_data:
+
+networks:
+  secure_network:
+    name: secure_network
+    external: true

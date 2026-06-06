@@ -1,0 +1,17 @@
+[project]
+name = "user-api"
+version = "0.1.0"
+description = "User API microservice with secure communication, Postgres, Redis, and Celery"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=5.0,<6.0",
+    "djangorestframework>=3.15.0",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.1",
+    "gunicorn>=22.0.0",
+    "celery>=5.3.6",
+    "redis>=5.0.3",
+    "psycopg2-binary>=2.9.9",
+    "drf-spectacular>=0.27.1",
+]
